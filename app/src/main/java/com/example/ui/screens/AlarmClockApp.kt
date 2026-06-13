@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
@@ -162,7 +163,7 @@ fun AlarmClockApp(
                                 val testAlarm = Alarm(
                                     hour = clockTime.get(Calendar.HOUR_OF_DAY),
                                     minute = clockTime.get(Calendar.MINUTE),
-                                    label = "Тестовый будильник ⏰",
+                                    label = "Тестовый будильник",
                                     isEnabled = true,
                                     ringtone = defaultRingtone,
                                     isVibrate = isVibrateEnabled,
@@ -305,8 +306,8 @@ fun AlarmsTabScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-                shape = RoundedCornerShape(24.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(28.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -314,22 +315,17 @@ fun AlarmsTabScreen(
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AlarmOff,
-                        contentDescription = "No alarms",
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                        modifier = Modifier.size(64.dp)
-                    )
+                    EmptyStateIllustration()
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Нет включенных будильников",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Создайте свой первый будильник, чтобы проснуться под гармоничную процедурную мелодию :)",
+                        text = "Создайте свой первый будильник, чтобы проснуться под гармоничную процедурную мелодию.",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
@@ -402,6 +398,25 @@ fun AlarmCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Category Icon Badge at the start of the card
+            val categoryIcon = getCategoryIcon(alarm.colorTag)
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (alarm.isEnabled) 0.6f else 0.3f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = categoryIcon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (alarm.isEnabled) 0.9f else 0.4f),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            
+            Spacer(modifier = Modifier.width(14.dp))
+
             // Alarm Time and Info
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -453,13 +468,13 @@ fun AlarmCard(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Sound name indicator
+                // Sound name indicator with ringtone-specific SVG icon
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.MusicNote,
+                        imageVector = getRingtoneIcon(alarm.ringtone),
                         contentDescription = null,
                         modifier = Modifier.size(13.dp),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
@@ -539,7 +554,10 @@ fun SettingsTabScreen(
         )
 
         // 1. Soft Dynamic Color Themes Selector
-        SettingsGroup(title = "Пастельная Тема Оформления") {
+        SettingsGroup(
+            title = "Пастельная Тема Оформления",
+            icon = Icons.Outlined.Palette
+        ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
                     text = "Выберите мягкий Google пастель-стиль для всего интерфейса приложения:",
@@ -604,7 +622,10 @@ fun SettingsTabScreen(
         }
 
         // 2. Alarm Trigger Sounds (Procedural Preview)
-        SettingsGroup(title = "Мелодия Будильника") {
+        SettingsGroup(
+            title = "Мелодия Будильника",
+            icon = Icons.Outlined.Audiotrack
+        ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 val ringtones = listOf("Classic Bell", "Forest Birds", "Gentle Stream", "Ethereal Chimes")
                 ringtones.forEach { name ->
@@ -626,7 +647,29 @@ fun SettingsTabScreen(
                                 selected = isSelected,
                                 onClick = { viewModel.setDefaultRingtone(name) }
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            
+                            // Beautiful ringtone SVG/vector icon
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = getRingtoneIcon(name),
+                                    contentDescription = name,
+                                    tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            
+                            Spacer(modifier = Modifier.width(10.dp))
+                            
                             Column {
                                 Text(
                                     text = name,
@@ -672,7 +715,10 @@ fun SettingsTabScreen(
         }
 
         // 3. System Preferences & General Options (Format, Snooze, Volume, Dark mode)
-        SettingsGroup(title = "Общие Параметры") {
+        SettingsGroup(
+            title = "Общие Параметры",
+            icon = Icons.Outlined.Tune
+        ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 // Time Format Switch
                 Row(
@@ -803,6 +849,7 @@ fun SettingsTabScreen(
 @Composable
 fun SettingsGroup(
     title: String,
+    icon: ImageVector,
     content: @Composable () -> Unit
 ) {
     Card(
@@ -812,13 +859,24 @@ fun SettingsGroup(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = title,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
-            )
+            Row(
+                modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             content()
         }
     }
@@ -1246,7 +1304,14 @@ fun AlarmInputDialog(
                         ElevatedFilterChip(
                             selected = selected,
                             onClick = { ringtoneSelected = rt },
-                            label = { Text(rt, fontSize = 12.sp) }
+                            label = { Text(rt, fontSize = 12.sp) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = getRingtoneIcon(rt),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
                         )
                     }
                 }
@@ -1270,10 +1335,11 @@ fun AlarmInputDialog(
                     for (i in 0..5) {
                         val colorVal = if (isSystemDark) softTagColorsDark[i] else softTagColorsLight[i]
                         val isSelected = colorTagSelected == i
+                        val catIcon = getCategoryIcon(i)
                         
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
+                                .size(38.dp)
                                 .clip(CircleShape)
                                 .background(colorVal)
                                 .border(
@@ -1284,14 +1350,16 @@ fun AlarmInputDialog(
                                 .clickable { colorTagSelected = i },
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = if (isSystemDark) Color.White else MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = catIcon,
+                                contentDescription = null,
+                                tint = if (isSelected) {
+                                    if (isSystemDark) Color.White else MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                },
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -1320,6 +1388,130 @@ fun AlarmInputDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+// -----------------------------------------------------------------
+// SVG VECTOR DYNAMIC RENDERING HELPERS & ILLUSTRATIONS
+// -----------------------------------------------------------------
+
+fun getRingtoneIcon(ringtoneName: String): ImageVector {
+    return when (ringtoneName) {
+        "Classic Bell" -> Icons.Filled.NotificationsActive
+        "Forest Birds" -> Icons.Filled.Spa
+        "Gentle Stream" -> Icons.Filled.Waves
+        "Ethereal Chimes" -> Icons.Filled.AutoAwesome
+        else -> Icons.Filled.MusicNote
+    }
+}
+
+fun getCategoryIcon(colorTag: Int): ImageVector {
+    return when (colorTag) {
+        0 -> Icons.Filled.Bedtime
+        1 -> Icons.Filled.Work
+        2 -> Icons.Filled.Favorite
+        3 -> Icons.Filled.FitnessCenter
+        4 -> Icons.Filled.MenuBook
+        5 -> Icons.Filled.WbSunny
+        else -> Icons.Filled.Alarm
+    }
+}
+
+@Composable
+fun EmptyStateIllustration(modifier: Modifier = Modifier) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    
+    // Smooth breathing animation for elements
+    val infiniteTransition = rememberInfiniteTransition(label = "empty_state_transition")
+    val scaleFactor by infiniteTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bounce"
+    )
+    val floatOffset by infiniteTransition.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "floating"
+    )
+
+    Box(
+        modifier = modifier
+            .size(160.dp)
+            .scale(scaleFactor),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+            val centerX = width / 2
+            val centerY = height / 2
+
+            // Soft atmospheric glowing rings of background auras
+            drawCircle(
+                color = primaryColor.copy(alpha = 0.08f),
+                radius = centerX * 0.9f,
+                center = Offset(centerX, centerY)
+            )
+            drawCircle(
+                color = secondaryColor.copy(alpha = 0.04f),
+                radius = centerX * 0.62f,
+                center = Offset(centerX, centerY)
+            )
+        }
+        
+        // Layered Vector Scene simulating sleeping clouds, stars, and moon
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Star 1
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                tint = tertiaryColor.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .size(16.dp)
+                    .align(Alignment.TopStart)
+                    .offset(x = 35.dp, y = (22f + floatOffset).dp)
+            )
+            // Star 2
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                tint = primaryColor.copy(alpha = 0.65f),
+                modifier = Modifier
+                    .size(12.dp)
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-28).dp, y = (-38f - floatOffset).dp)
+            )
+            // Sleeping Moon Background Vector
+            Icon(
+                imageVector = Icons.Filled.Bedtime,
+                contentDescription = null,
+                tint = tertiaryColor,
+                modifier = Modifier
+                    .size(68.dp)
+                    .align(Alignment.Center)
+                    .offset(x = (-8).dp, y = (-12).dp)
+            )
+            // Sleeping Cloud Foreground Vector representing beautiful SVG scene
+            Icon(
+                imageVector = Icons.Filled.Cloud,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                modifier = Modifier
+                    .size(62.dp)
+                    .align(Alignment.Center)
+                    .offset(x = 12.dp, y = (16f + floatOffset).dp)
+            )
         }
     }
 }
