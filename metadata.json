@@ -1,0 +1,6 @@
+{
+  "name": "Будильник",
+  "description": "Элегантный будильник в стиле Material Design 3 с мягкими пастельными темами, прецизионным аналоговым циферблатом и встроенным звуковым синтезатором.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
